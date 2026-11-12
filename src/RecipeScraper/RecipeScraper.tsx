@@ -14,7 +14,7 @@ const RecipeScraper: React.FC = () => {
     const urlRegex = /(https?:\/\/[^\s]+)/g; // Match URLs starting with http or https
     const sharedUrls = shared?.match(urlRegex);
     const sharedUrl = sharedUrls && sharedUrls.length > 0 ? sharedUrls[0] : ""
-    const { language, apiFetch } = useApplicationContext();
+    const { language, apiFetch, showError } = useApplicationContext();
     const [url, setUrl ] = useState<string>(sharedUrl);
     const [name, setName] = useState<string>();
     const { showBusy, hideBusy } = useBusy();
@@ -27,9 +27,10 @@ const RecipeScraper: React.FC = () => {
                 navigate(`/recipe/${response.data._id}`)
             }
         } catch (error) {
-            console.error('Error fetching recipe data:', error);
+            showError(error);
+        } finally {
+            hideBusy();
         }
-        hideBusy();
     };
 
     const saveNew = useCallback(async () => {
