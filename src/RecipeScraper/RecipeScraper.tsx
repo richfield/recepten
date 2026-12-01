@@ -22,7 +22,7 @@ const RecipeScraper: React.FC = () => {
     const fetchData = async (url: string) => {
         showBusy();
         try {
-            const response = await apiFetch<RecipeData>(`/api/scrape?url=${url}`, 'GET'); // API call through proxy
+            const response = await apiFetch<RecipeData>(`/api/scrape?url=${encodeURIComponent(url.trim())}`, 'GET');
             if(response.data._id) {
                 navigate(`/recipe/${response.data._id}`)
             }
