@@ -1,6 +1,6 @@
 // ViewRecipe Component
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, CardContent, CardMedia, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, Container, Typography, IconButton, Grid2, ListSubheader, Box } from "@mui/material";
+import { Button, Card, CardContent, CardMedia, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, Container, Typography, IconButton, Grid2, ListSubheader, Box, Link } from "@mui/material";
 import { Rating } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -22,6 +22,15 @@ const formatTime = (time: string | undefined, language: Language) => {
     const duration = moment.duration(time);
 
     return (duration.hours() > 0 || duration.minutes() > 0) && duration.locale(language).humanize();
+};
+
+const getExternalUrl = (url?: string) => {
+    try {
+        const parsedUrl = new URL(url ?? '');
+        return ['http:', 'https:'].includes(parsedUrl.protocol) ? parsedUrl.href : undefined;
+    } catch {
+        return undefined;
+    }
 };
 
 const ratingStyles = (theme: Theme) => ({
@@ -212,11 +221,20 @@ const ViewRecipe: React.FC = () => {
         return <Container />;
     }
 
+    const sourceUrl = getExternalUrl(recipe.url);
+
     return (
         <Container>
             <Grid2 container spacing={2} justifyContent="space-between" alignItems="center">
                 <Grid2>
                     <Typography variant="h4">{recipe.name}</Typography>
+                    {sourceUrl && (
+                        <Typography variant="body2" sx={{ mt: 0.5 }}>
+                            <Link href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                                {translate('source', language)}
+                            </Link>
+                        </Typography>
+                    )}
                 </Grid2>
                 <Grid2>
                     <ScreenWakeLock />

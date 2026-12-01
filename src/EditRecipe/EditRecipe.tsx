@@ -123,6 +123,11 @@ const EditRecipe: React.FC = () => {
                                     <TextField {...input} fullWidth label={translate('name', language)} variant="standard" size="small" />
                                 )}
                             </Field>
+                            <Field name="url">
+                                {({ input }) => (
+                                    <TextField {...input} fullWidth type="url" label={translate('source', language)} variant="standard" size="small" />
+                                )}
+                            </Field>
                             <Field name="isLeftover">
                                 {({ input }) => (
                                     <FormControlLabel
