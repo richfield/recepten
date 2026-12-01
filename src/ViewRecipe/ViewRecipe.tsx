@@ -1,6 +1,6 @@
 // ViewRecipe Component
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, CardContent, CardMedia, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, Container, Typography, IconButton, Grid2, ListSubheader, Box, Link } from "@mui/material";
+import { Button, Card, CardContent, CardMedia, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, Container, Typography, IconButton, Grid2, ListSubheader, Box } from "@mui/material";
 import { Rating } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -9,7 +9,7 @@ import { translate } from "../utils.js";
 import moment, { Moment } from 'moment';
 import { useParams, useNavigate } from "react-router-dom";
 import { useApplicationContext } from "../Components/ApplicationContext/useApplicationContext.js";
-import { ArrowLeft, ArrowRight, CalendarMonth, Edit, ExitToApp } from "@mui/icons-material";
+import { ArrowLeft, ArrowRight, CalendarMonth, Edit, ExitToApp, OpenInNew } from "@mui/icons-material";
 import ScreenWakeLock from "../Components/ScreenWakeLock/ScreenWakeLock.js";
 import { useBusy } from '../Busy/BusyContext.js';
 import { ingredientMultiplication } from '../multiplier.js';
@@ -228,15 +228,20 @@ const ViewRecipe: React.FC = () => {
             <Grid2 container spacing={2} justifyContent="space-between" alignItems="center">
                 <Grid2>
                     <Typography variant="h4">{recipe.name}</Typography>
-                    {sourceUrl && (
-                        <Typography variant="body2" sx={{ mt: 0.5 }}>
-                            <Link href={sourceUrl} target="_blank" rel="noopener noreferrer">
-                                {translate('source', language)}
-                            </Link>
-                        </Typography>
-                    )}
                 </Grid2>
                 <Grid2>
+                    {sourceUrl && (
+                        <IconButton
+                            component="a"
+                            href={sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={translate('source', language)}
+                            title={translate('source', language)}
+                        >
+                            <OpenInNew />
+                        </IconButton>
+                    )}
                     <ScreenWakeLock />
                     <IconButton onClick={() => setCalendarDialogOpen(true)} size="small">
                         <CalendarMonth />
