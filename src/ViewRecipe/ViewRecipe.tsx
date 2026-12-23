@@ -9,7 +9,8 @@ import { translate } from "../utils.js";
 import moment, { Moment } from 'moment';
 import { useParams, useNavigate } from "react-router-dom";
 import { useApplicationContext } from "../Components/ApplicationContext/useApplicationContext.js";
-import { ArrowLeft, ArrowRight, CalendarMonth, Edit, ExitToApp, OpenInNew } from "@mui/icons-material";
+import { ArrowLeft, ArrowRight, CalendarMonth, Edit, ExitToApp, OpenInNew, ShoppingCart } from "@mui/icons-material";
+import JumboCartDialog from "./JumboCartDialog.js";
 import ScreenWakeLock from "../Components/ScreenWakeLock/ScreenWakeLock.js";
 import { useBusy } from '../Busy/BusyContext.js';
 import { ingredientMultiplication } from '../multiplier.js';
@@ -59,6 +60,7 @@ const ViewRecipe: React.FC = () => {
     const [recipe, setRecipe] = useState<RecipeData>();
     const [selectedDate, setSelectedDate] = useState<Moment | null>(moment());
     const [calendarDialogOpen, setCalendarDialogOpen] = useState(false);
+    const [jumboDialogOpen, setJumboDialogOpen] = useState(false);
     const [ratingSummary, setRatingSummary] = useState<RecipeRatingSummary>({ average: 0, count: 0, total: 0, ratings: [] });
     const [myRating, setMyRating] = useState<number | null>(null);
     const [ratings, setRatings] = useState<RecipeRatingEntry[]>([]);
@@ -246,6 +248,11 @@ const ViewRecipe: React.FC = () => {
                     <IconButton onClick={() => setCalendarDialogOpen(true)} size="small">
                         <CalendarMonth />
                     </IconButton>
+                    {recipe.recipeIngredient && recipe.recipeIngredient.length > 0 && (
+                        <IconButton onClick={() => setJumboDialogOpen(true)} size="small" title={translate('addToJumbo', language)}>
+                            <ShoppingCart />
+                        </IconButton>
+                    )}
                     <IconButton onClick={toggleEdit}>
                         <ExitToApp />
                     </IconButton>
@@ -341,6 +348,8 @@ const ViewRecipe: React.FC = () => {
                     </Card>
                 </Grid2>
             </Grid2>
+
+            <JumboCartDialog open={jumboDialogOpen} ingredients={recipe.recipeIngredient ?? []} onClose={() => setJumboDialogOpen(false)} />
 
             <Dialog open={calendarDialogOpen} onClose={() => setCalendarDialogOpen(false)}>
                 <DialogTitle>{translate('selectDate', language)}</DialogTitle>
