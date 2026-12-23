@@ -55,7 +55,7 @@ function App() {
   const [mobileAnchorEl, setMobileAnchorEl] = useState<null | HTMLElement>(
     null
   );
-  const isMobile = useMediaQuery("(max-width:600px)");
+  const isMobile = useMediaQuery("(max-width:1100px)");
 
   const { showBusy, hideBusy } = useBusy();
 
