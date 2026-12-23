@@ -8,6 +8,9 @@ import { RecipeData } from "../Types.js";
 import { Add, Download } from "@mui/icons-material";
 
 
+// Run on the recipe page itself (e.g. ah.nl blocks server-side scraping) to copy its recipe data
+const bookmarklet = "javascript:(()=>{const t=Array.from(document.querySelectorAll('script[type=\"application/ld+json\"]')).map(s=>s.outerHTML).join('');navigator.clipboard.writeText(t).then(()=>alert('Copied'))})()";
+
 const RecipeScraper: React.FC = () => {
     const params = new URLSearchParams(window.location.search);
     const shared = params.get('url');
@@ -17,6 +20,7 @@ const RecipeScraper: React.FC = () => {
     const { language, apiFetch, showError } = useApplicationContext();
     const [url, setUrl ] = useState<string>(sharedUrl);
     const [name, setName] = useState<string>();
+    const [pasted, setPasted] = useState<string>("");
     const { showBusy, hideBusy } = useBusy();
     const navigate = useNavigate();
     const fetchData = async (url: string) => {
@@ -24,6 +28,20 @@ const RecipeScraper: React.FC = () => {
         try {
             const response = await apiFetch<RecipeData>(`/api/scrape?url=${encodeURIComponent(url.trim())}`, 'GET');
             if(response.data._id) {
+                navigate(`/recipe/${response.data._id}`)
+            }
+        } catch (error) {
+            showError(error);
+        } finally {
+            hideBusy();
+        }
+    };
+
+    const importPasted = async () => {
+        showBusy();
+        try {
+            const response = await apiFetch<RecipeData>("/api/scrape/import", "POST", { url: url.trim(), html: pasted });
+            if (response.data._id) {
                 navigate(`/recipe/${response.data._id}`)
             }
         } catch (error) {
@@ -85,6 +103,28 @@ const RecipeScraper: React.FC = () => {
             <Grid2 size={{ lg: 1, xs: 12 }}>
                 <Button variant="contained" color="primary" onClick={saveNew}>
                     <Add />
+                </Button>
+            </Grid2>
+            <Grid2 size={{ lg: 11, xs: 12 }}>
+                <TextField
+                    fullWidth
+                    multiline
+                    maxRows={4}
+                    id="pastedRecipe"
+                    value={pasted}
+                    onChange={(event) => setPasted(event.target.value)}
+                    placeholder={translate("pasteRecipeData", language)}
+                    variant="standard"
+                />
+            </Grid2>
+            <Grid2 size={{ lg: 1, xs: 12 }}>
+                <Button variant="contained" color="primary" disabled={!url.trim() || !pasted.trim()} onClick={importPasted}>
+                    {translate("importRecipe", language)}
+                </Button>
+            </Grid2>
+            <Grid2 size={12}>
+                <Button size="small" onClick={() => navigator.clipboard.writeText(bookmarklet)}>
+                    {translate("copyBookmarklet", language)}
                 </Button>
             </Grid2>
         </Grid2>
